@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Next.js generated output
+.next/
+out/
+
+# Build and tool caches
+*.tsbuildinfo
+.turbo/
+.cache/
+coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and debug output
+*.log
+npm-debug.log*
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
