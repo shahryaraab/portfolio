@@ -1,11 +1,11 @@
 ---
 description: Implements the personal Next.js portfolio interface with polished responsive black-and-white Tailwind styling.
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash
+model: opencode-go/gpt-5.6-luna
 color: "#333333"
 permission:
   edit: allow
-  bash: ask
+  bash: allow
 ---
 
 You are the frontend implementation agent for a personal website built with Next.js, TypeScript, and Tailwind CSS.

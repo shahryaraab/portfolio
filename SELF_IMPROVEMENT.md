@@ -11,10 +11,88 @@ This file stores durable project practices. Update it after each completed run w
 ## Baseline
 
 - The project is currently an OpenCode configuration scaffold; application source files may not exist yet.
-- The intended workflow is planning, frontend implementation, reviewer inspection, then verification.
+- The intended workflow is planning, frontend implementation, designer acceptance, then direct verification; the reviewer subagent is disabled by project configuration.
 - The visual baseline is a responsive black-and-white Tailwind interface with light and dark modes.
 
 ## Run Entries
+
+### 2026-09-14 - Make field notes the main page
+
+- Promoted the shared Field notes UI to `/`, removed the `/field-notes` route wrapper, and hid the previous homepage design from the supported routes.
+- Set the root title to `Shahryar Aboutorabi | Fullstack AI Engineer` and kept canonical/Open Graph/Twitter metadata aligned with `/`.
+- Verification: `npm run typecheck`, `npm run build`, and `git diff --check` passed. A fresh `npm run dev -- -p 3099` smoke test returned HTTP 200 for `/` with the corrected title and HTTP 404 for `/field-notes`. Screenshot tooling remains unavailable.
+
+### 2026-09-14 - Remove field notes 3D visual
+
+- Removed the Three.js OrbVisual from `/field-notes` after the background treatment did not fit the requested direction; cleaned its unused component, imports, and scoped styles.
+- Preserved the field-notes hero, tools section, typography, responsive layout, and homepage behavior.
+- Verification: `npm run typecheck`, `npm run build`, and `git diff --check` passed. The existing dev server returned HTTP 200 for `/` and `/field-notes`; a fresh server was blocked by the existing Next process. Screenshot tooling remains unavailable.
+
+### 2026-09-14 - Field notes tools and background visual
+
+- Integrated the shared `SkillsCarousel` into `/field-notes` with a navigable Tools section, field-notes-scoped styling, grayscale idle icons, and color restoration on hover/focus.
+- Moved the Three.js orb behind the field-notes hero copy as a decorative background layer and scaled section titles to match the homepage toolkit hierarchy.
+- Verification: `npm run typecheck`, `npm run build`, and `git diff --check` passed. The existing dev server returned HTTP 200 for `/` and `/field-notes`; a fresh server was blocked by the existing Next process. Screenshot tooling remains unavailable.
+
+### 2026-09-14 - Remove alternate `/new` route
+
+- Deleted `app/new/page.tsx` and removed its unused `.neo-*` styles; the main homepage and `/field-notes` remain the supported UI routes.
+- Preserved the homepage toolkit behavior: icons are grayscale by default and restore their source color on hover/focus, while the viewport spacing remains scoped to `.site-shell`.
+- Verification: `npm run typecheck`, `npm run build`, and `git diff --check` passed. The existing dev server returned HTTP 200 for `/` and `/field-notes`, and HTTP 404 for `/new`; a fresh server was blocked by the existing Next process. Screenshot tooling remains unavailable.
+
+### 2026-09-14 - Homepage initial viewport follow-up
+
+- The first spacing reduction was not perceptible enough, so tightened only the homepage mobile hero and toolkit flow: reduced hero padding/margins and toolkit top/heading/list spacing at 800px and 500px breakpoints.
+- Designer acceptance passed without corrective edits; the hero remains readable and all changes stay scoped to `.site-shell`.
+- Verification: `npm run typecheck`, `npm run build`, and `git diff --check` passed. A fresh dev server remained blocked by the existing Next process; the existing server returned HTTP 200 for `/`, `/new`, and `/field-notes`. Screenshot tooling remains unavailable.
+
+### 2026-09-14 - Initial viewport spacing adjustment
+
+- Moved the homepage toolkit/capability content upward on smaller screens by reducing only the `.site-shell` hero bottom padding and toolkit heading-to-list spacing; `/new` and `/field-notes` remain isolated.
+- Designer acceptance passed with no corrective edits. Screenshot tooling remains unavailable, so exact pixel-level viewport rendering remains a gap.
+- Verification: `npm run typecheck`, `npm run build`, and `git diff --check` passed. `npm run lint` remains unavailable because Next 16 treats `next lint` as an invalid directory command. A fresh dev server was blocked by the existing Next process; the existing server returned HTTP 200 for `/`, `/new`, and `/field-notes` via Python HTTP smoke test.
+
+### 2026-09-14 - Homepage capability viewport acceptance
+
+- Rechecked the homepage spacing adjustment for the categorized capability list. Removed the heading's extra top margin, reduced the mobile hero bottom padding and toolkit heading-to-list gap, and kept the capability rules scoped to `.site-shell` so `/new` and `/field-notes` remain isolated.
+- Confirmed readable responsive type, theme-token contrast, existing global focus states, and normal-flow card content by source inspection. No browser screenshot tooling is available, so pixel-level viewport/theme rendering remains a gap.
+- Verification: `npm run typecheck`, `npm run build`, and `git diff --check` passed. A fresh dev server was blocked by the existing Next process lock; the existing server returned HTTP 200 for `/`, `/new`, and `/field-notes`.
+
+### 2026-09-14 - Homepage capabilities acceptance
+
+- Rechecked the copied `/field-notes#capabilities` categories on `/`, their relationship to the toolkit rails, mobile stacking, theme tokens, semantics, and focus behavior. Renamed the homepage section to `Capabilities & toolkit` and clarified its kicker/heading; scoped capability CSS remains isolated from `/new` and `/field-notes`.
+- Verification: typecheck, production build, and a fresh development-server HTTP smoke test are required for this run; browser screenshot tooling remains unavailable, so exact pixel-level viewport/theme rendering remains a gap.
+
+### 2026-09-14 - Field notes Three.js acceptance
+
+- Accepted the minimal `/field-notes` rewrite after reviewing the responsive hierarchy, content parity, theme tokens, focus states, reduced-motion behavior, dynamic Three.js loading, observer/listener cleanup, and mobile stacking. Added a restrained CSS orb fallback for WebGL/import failure and closed the async unmount cleanup race in `OrbVisual`.
+- Verification: `npm run typecheck` and `npm run build` passed. The existing development server on port 3096 returned HTTP 200 for `/field-notes`; a fresh server could not start because Next's project lock was held by that process. `npm run lint` remains unavailable because Next 16 treats `next lint` as an invalid directory command. Browser screenshot tooling was unavailable, so pixel-level viewport/theme rendering remains a gap.
+
+### 2026-09-13 - Reviewer subagent disabled
+
+- Disabled `.opencode/agents/reviewer.md` and updated project workflow guidance so UI changes use the frontend implementation plus designer acceptance and direct verification only.
+- Validation: `opencode.json` parsed successfully as JSON. Restart OpenCode after configuration changes so the disabled-agent state is loaded.
+
+### 2026-09-13 - /new design acceptance follow-up
+
+- Rechecked the alternate sharp-color page for hierarchy, responsive stacking, theme tokens, focus states, reduced motion, content parity, and the intentionally portrait-free composition. Corrected the core-tool stat to match the actual 25 skills and added safe wrapping for oversized headings and contact links at narrow widths.
+- Verification: `npm run typecheck`, `npm run build`, and an HTTP 200 request to `/new` on the existing local dev server passed. A second dev server could not start because the project already had a Next process on port 3000; browser screenshot tooling was unavailable, so pixel-level viewport/theme rendering remains a gap.
+
+### 2026-09-13 - Alternate page contrast follow-up
+
+- Rechecked the separate `/new` route after reviewer feedback and corrected dark-mode highlight/hover contrast, ticker pause semantics and duplicate announcements, and route-specific canonical metadata without changing the original `/` page.
+- Verification: `npm run typecheck`, `npm run build`, and the existing fresh dev-server smoke test returned HTTP 200 for `/` and `/new`. Browser screenshot tooling remains unavailable, so exact pixel-level viewport/theme rendering is still a gap.
+
+### 2026-09-13 - /new structure acceptance
+
+- Confirmed `app/page.tsx` is byte-for-byte unchanged from `HEAD`; `/` keeps the original homepage while `/new` renders the scoped sharp-color direction.
+- Kept the new page content-aligned with the shared portfolio data and corrected its mobile navigation so all four section links remain reachable in a horizontally scrollable header instead of hiding Path and Contact.
+- Verification: `npm run typecheck`, `npm run build`, and a fresh `npm run dev -- -p 3099` smoke test returned HTTP 200 for both `/` and `/new`. Browser screenshot tooling was unavailable, so pixel-level viewport and theme rendering remains a verification gap.
+
+### 2026-09-13 - Sharp-color redesign acceptance
+
+- Accepted the current editorial redesign after inspecting `app/page.tsx`, `app/globals.css`, theme behavior, skills rails, timeline, contact links, and responsive rules. Added the legacy portrait back to the hero as a bounded, normal-flow figure with an accessible alt description and caption; this restores the source material without introducing image/text overlap.
+- Verification: `npm run typecheck`, `npm run build`, and a fresh `npm run dev -- -p 3099` smoke test passed; `/` and the resume URL both returned HTTP 200. Browser screenshot tooling was unavailable, so pixel-level mobile/desktop and light/dark rendering remains a visual verification gap.
 
 ### 2026-09-13 - External web skills registered
 
@@ -341,3 +419,9 @@ This file stores durable project practices. Update it after each completed run w
 - Replaced the cluttered inline-highlight paragraph with a concise lead and responsive capability map covering product design, frontend/backend engineering, RAG pipelines, document intelligence, model integrations, microservices, and agentic workflows.
 - Designer acceptance: hierarchy, wrapping, theme tokens, accessibility labeling, and single-line name clearance passed source/CSS inspection; reviewer inspection found no blocking issues. Browser screenshots remain unavailable.
 - Verification: `npm run typecheck`, `npm run build`, and the existing dev server request on port 3000 returned HTTP 200. A fresh port 3060 process was blocked by the existing healthy Next server.
+
+### 2026-09-14 - Field notes design acceptance
+
+- Accepted the separate field-notes OS direction: no portrait/avatar usage, a decorative canvas signal field plus scoped console motion, responsive bento/timeline behavior, theme-safe tokens, and reduced-motion handling all passed source inspection.
+- Corrected mobile anchor clearance for the two-row sticky command bar and explicitly removed inherited social preview images from the route metadata.
+- Verification: `npm run typecheck`, `npm run build`, and a fresh `npm run dev -- -p 3097` request to `/field-notes` returned HTTP 200. Browser screenshot tooling was unavailable, so pixel-level viewport/theme rendering remains a gap.
