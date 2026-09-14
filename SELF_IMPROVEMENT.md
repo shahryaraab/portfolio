@@ -16,6 +16,12 @@ This file stores durable project practices. Update it after each completed run w
 
 ## Run Entries
 
+### 2026-09-14 - Dark theme default
+
+- Made dark mode the default when no valid theme preference is stored; explicit `light`/`dark` localStorage values still win and the toggle state stays synchronized from first render.
+- Designer acceptance also corrected accent hover contrast through the existing theme tokens.
+- Verification: `npm run typecheck`, `npm run build`, and `git diff --check` passed. A fresh `npm run dev -- -p 3099` request to `/` returned HTTP 200. Screenshot tooling remains unavailable.
+
 ### 2026-09-14 - Make field notes the main page
 
 - Promoted the shared Field notes UI to `/`, removed the `/field-notes` route wrapper, and hid the previous homepage design from the supported routes.
