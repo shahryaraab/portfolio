@@ -10,9 +10,9 @@ Use this skill for all personal website interface work in this project.
 ## Required agent loop
 
 - Every frontend or visual change must be passed to the `designer` subagent for visual acceptance and iteration.
-- After the designer pass, the `reviewer` subagent must inspect the final changed files without editing.
+- After the designer pass, planning performs direct verification; the `reviewer` subagent is disabled by project configuration.
 - The planning agent must keep both agents in the loop before declaring the task complete, even for small UI changes.
-- Record the designer and reviewer outcome, including any verification gap, in `SELF_IMPROVEMENT.md`.
+- Record the designer outcome and any verification gap in `SELF_IMPROVEMENT.md`.
 
 ## Design language
 

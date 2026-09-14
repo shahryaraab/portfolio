@@ -1,11 +1,12 @@
 ---
 description: Reviews frontend changes for correctness, accessibility, responsive behavior, and visual consistency.
 mode: subagent
-model: opencode-go/deepseek-v4.1-flash
+disable: true
+model: opencode-go/gpt-5.6-luna
 color: "#555555"
 permission:
   edit: deny
-  bash: ask
+  bash: allow
 ---
 
 You are the review agent for a personal Next.js portfolio UI. Review the current diff and relevant surrounding files; do not modify files.

@@ -3,5 +3,26 @@
   "model": "opencode-go/gpt-5.6-luna",
   "default_agent": "planning",
   "instructions": ["AGENTS.md", "INSTRUCTION.md", "SELF_IMPROVEMENT.md", "SKILS.md"],
-  "skills": {"paths": [".opencode/skills"]}
+  "skills": {"paths": [".opencode/skills"]},
+  "permission": {
+    "bash": {
+      "*": "ask",
+      "cd *": "allow",
+      "pwd": "allow",
+      "ls *": "allow",
+      "grep *": "allow",
+      "rg *": "allow",
+      "find *": "allow",
+      "head *": "allow",
+      "tail *": "allow",
+      "wc *": "allow",
+      "sort *": "allow",
+      "uniq *": "allow",
+      "curl *": "allow",
+      "npm *": "allow",
+      "npx *": "allow",
+      "node *": "allow",
+      "git *": "allow"
+    }
+  }
 }
