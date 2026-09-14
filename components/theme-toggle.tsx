@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 
 export function ThemeToggle() {
-  const [dark, setDark] = useState(false);
+  // Match the pre-paint default so the control does not briefly report light
+  // while the page is already rendered in dark mode.
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
     let stored: string | null = null;
@@ -12,8 +14,7 @@ export function ThemeToggle() {
     } catch {
       stored = null;
     }
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const enabled = stored ? stored === "dark" : prefersDark;
+    const enabled = stored === "light" ? false : true;
     document.documentElement.classList.toggle("dark", enabled);
     setDark(enabled);
   }, []);

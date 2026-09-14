@@ -90,7 +90,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             } catch (err) {
               stored = null;
             }
-            const dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const dark = stored === 'light' ? false : true;
             document.documentElement.classList.toggle('dark', dark);
           })();
         ` }} />
