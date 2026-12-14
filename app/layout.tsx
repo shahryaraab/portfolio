@@ -1,5 +1,16 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
+
+// Schibsted Grotesk (SIL OFL 1.1, see ./fonts/SchibstedGrotesk-OFL.txt), self-hosted.
+const sans = localFont({
+  src: "./fonts/SchibstedGrotesk-Variable.woff2",
+  weight: "400 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-schibsted",
+  fallback: ["Helvetica Neue", "Arial", "sans-serif"],
+});
 
 const siteUrl = "https://shahryara.ir";
 const title = "Shahryar Aboutorabi | Fullstack AI Engineer";
@@ -80,7 +91,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `
           (() => {

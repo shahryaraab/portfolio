@@ -1,32 +1,73 @@
-export const skills = [
-  "MCP",
-  "LangGraph",
-  "CrewAI",
-  "LangChain",
-  "Deep Agents",
-  "Azure",
-  "AWS",
-  "Terraform",
-  "Bicep",
-  "JavaScript",
-  "TypeScript",
-  "React",
-  "Next.js",
-  "Node.js",
-  "Go",
-  "Vue.js",
-  "Express.js",
-  "Python",
-  "FastAPI",
-  "MongoDB",
-  "PostgreSQL",
-  "Docker",
-  "Kubernetes",
-  "Jenkins",
-  "Apache Kafka",
+export type ToolGroup = {
+  label: string;
+  items: string[];
+};
+
+export const toolGroups: ToolGroup[] = [
+  {
+    label: "AI tools & agentic systems",
+    items: ["MCP", "LangGraph", "CrewAI", "LangChain", "Deep Agents"],
+  },
+  {
+    label: "Software frameworks",
+    items: [
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Node.js",
+      "Go",
+      "Vue.js",
+      "Express.js",
+      "Python",
+      "FastAPI",
+      "MongoDB",
+      "PostgreSQL",
+    ],
+  },
+  {
+    label: "Cloud & infrastructure",
+    items: ["Azure", "AWS", "Terraform", "Bicep", "Docker", "Kubernetes", "Jenkins", "Apache Kafka"],
+  },
 ];
 
-export const experience = [
+export const toolIcons: Record<string, string> = {
+  JavaScript: "/icon/javascript.png",
+  TypeScript: "/icon/typescript.png",
+  React: "/icon/reactjs.png",
+  "Next.js": "/icon/nextjs.svg",
+  LangGraph: "/icon/langgraph.png",
+  CrewAI: "/icon/crewai.svg",
+  LangChain: "/icon/langchain.png",
+  "Deep Agents": "/icon/deep-agents.svg",
+  MCP: "/icon/mcp.svg",
+  Azure: "/icon/azure.svg",
+  AWS: "/icon/aws.svg",
+  Terraform: "/icon/terraform.svg",
+  Bicep: "/icon/bicep.svg",
+  "Node.js": "/icon/nodejs.png",
+  Go: "/icon/go.png",
+  "Vue.js": "/icon/vue.png",
+  "Express.js": "/icon/express.png",
+  FastAPI: "/icon/fastapi.png",
+  Python: "/icon/python.png",
+  MongoDB: "/icon/mongodb.png",
+  PostgreSQL: "/icon/postgresql.png",
+  Docker: "/icon/docker.png",
+  Kubernetes: "/icon/kubernetes.png",
+  Jenkins: "/icon/jenkins.png",
+  "Apache Kafka": "/icon/kafka.png",
+};
+
+export type Job = {
+  dates: string;
+  role: string;
+  company: string;
+  place: string;
+  field: string;
+};
+
+export const experience: Job[] = [
   {
     dates: "2025.1 - Present",
     role: "Fullstack developer",
@@ -84,3 +125,27 @@ export const experience = [
     field: "Online Grocery Store",
   },
 ];
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function formatMonth(value: string): string {
+  if (/present/i.test(value)) return "Now";
+  const [year, month] = value.split(".");
+  const name = MONTHS[Number(month) - 1];
+  return name ? `${name} ${year}` : year;
+}
+
+/** "2023.07 - 2025.01" -> "Jul 2023 – Jan 2025" */
+export function formatDateRange(dates: string): string {
+  const [start, end = ""] = dates.split(" - ").map((part) => part.trim());
+  return `${formatMonth(start)} – ${formatMonth(end)}`;
+}
+
+/** "Utrecht - Netherlands" -> "Utrecht, Netherlands" */
+export function formatPlace(value: string): string {
+  return value.replace(/\s+-\s+/g, ", ");
+}
+
+export function jobId(job: Job): string {
+  return `job-${job.company.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
