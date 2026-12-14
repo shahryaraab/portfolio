@@ -6,7 +6,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-site)", "Arial", "sans-serif"],
+        sans: ["var(--font-schibsted)", "Helvetica Neue", "Arial", "sans-serif"],
       },
     },
   },

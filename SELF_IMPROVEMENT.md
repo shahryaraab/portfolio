@@ -16,6 +16,14 @@ This file stores durable project practices. Update it after each completed run w
 
 ## Run Entries
 
+### 2026-12-14 - Modern UI redesign ("grounded" intro)
+
+- Replaced the field-notes page with `components/portfolio-page.tsx`: true black/white tokens with the existing gold reused as a functional highlighter (citations, current role, selection), self-hosted Schibsted Grotesk via `next/font/local` (OFL licence in `app/fonts/`), and sticky left-column section titles on a 12-column grid.
+- The hero intro is written like a grounded RAG answer: numbered citations link each claim to evidence (`#experience`, `#job-kickstart-ai`, `#tools`); hovering/focusing a citation or its source highlights both ends via CSS `:has()`, and `:target` marks the cited role. No client JS was added.
+- Replaced the marquee with a static, grouped tool list (`components/tools-list.tsx`, server component) so every tool is visible without motion; icons sit on light tiles because several logos (Next.js, MCP, Kafka, Jenkins) are invisible on black.
+- Removed ~300 lines of unused CSS from earlier routes (`.site-shell`, `.hero-section`, `.timeline-row`, marquee and carousel rules) and the unused `field-notes-page.tsx` / `skills-carousel.tsx`.
+- Verification: `npm run typecheck`, `npm run build`, and `git diff --check` passed; `npm run dev` served `/` with HTTP 200. Headless Chrome screenshots (Playwright) were taken at 1440, 820 and 390px in light and dark: no horizontal overflow, no console errors, no broken images; citation hover, source hover, keyboard focus and citation-jump `:target` states were checked visually.
+
 ### 2026-09-14 - Dark theme default
 
 - Made dark mode the default when no valid theme preference is stored; explicit `light`/`dark` localStorage values still win and the toggle state stays synchronized from first render.

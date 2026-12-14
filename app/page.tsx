@@ -1,5 +1,5 @@
-import { FieldNotesPage } from "../components/field-notes-page";
+import { PortfolioPage } from "../components/portfolio-page";
 
 export default function Home() {
-  return <FieldNotesPage />;
+  return <PortfolioPage />;
 }
