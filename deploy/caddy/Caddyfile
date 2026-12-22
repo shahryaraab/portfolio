@@ -1,0 +1,8 @@
+# Your domain, or :80 when you have not set one (see domain in infra/terraform.tfvars).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy app:3000 {
+		# Visitors wait a moment instead of seeing an error while a new version starts.
+		lb_try_duration 15s
+	}
+}
