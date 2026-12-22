@@ -1,0 +1,49 @@
+{
+  "magops": 1,
+  "about": "Created by MagOps. Your answers without secret values, so MagOps and AI agents can update or manage this deployment.",
+  "app": {
+    "name": "portfolio",
+    "runtime": "node",
+    "runtime_version": "24",
+    "port": 3000,
+    "health_check_path": "/",
+    "build_command": "npm run build",
+    "start_command": "npm start",
+    "source_dir": ".",
+    "output_dir": "dist"
+  },
+  "provider": "hetzner",
+  "region": "nbg1",
+  "gcp_project_id": null,
+  "target": "vm",
+  "service": "Hetzner Cloud server",
+  "size": "small",
+  "scaling": {
+    "min_instances": 1,
+    "max_instances": 3
+  },
+  "database": {
+    "engine": "none",
+    "size": "small",
+    "name": "appdb"
+  },
+  "settings": [],
+  "github": {
+    "repo": "shahryaraab/portfolio",
+    "branch": "main",
+    "auto_deploys": true,
+    "deploy_workflow": ".github/workflows/deploy.yml",
+    "manage_workflow": ".github/workflows/manage.yml",
+    "keyless": false,
+    "first_deploy": "github"
+  },
+  "monitoring": {
+    "alerts": false,
+    "monthly_budget": null
+  },
+  "estimated_cost": {
+    "currency": "USD",
+    "monthly_low": 7,
+    "monthly_high": 7
+  }
+}
