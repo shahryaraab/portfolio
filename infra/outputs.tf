@@ -25,6 +25,6 @@ output "app_settings" {
 }
 
 output "site_settings" {
-  description = "The address the web server answers on."
-  value       = "SITE_ADDRESS=${var.domain != "" ? var.domain : ":80"}\n"
+  description = "The addresses the web server answers on. The server's own address works before your domain points to it."
+  value       = "SITE_ADDRESS=${var.domain != "" ? "${var.domain}, http://${hcloud_server.app.ipv4_address}" : ":80"}\n"
 }
