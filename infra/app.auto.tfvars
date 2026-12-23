@@ -8,7 +8,7 @@ region   = "nbg1"
 # If Hetzner says it is sold out, try cpx22, cpx32 or another region (fsn1, nbg1, hel1).
 server_type = "cx23"
 
-# Your own domain, for free and automatic HTTPS. First point it (an A record) at your server's address.
+# Your own domain, for free and automatic HTTPS. Point it (an A record) at your server's address.
 domain = ""
 
 environment_variables = {

@@ -77,21 +77,60 @@ jobs:
         run: bash scripts/state.sh save
 
       - name: Open the app from outside
+        id: outside
         if: steps.deploy.outputs.url
         env:
           APP_URL: ${{ steps.deploy.outputs.url }}
+          SERVER_URL: ${{ steps.deploy.outputs.server_url }}
           HEALTH_PATH: "/"
         run: |
-          for _ in $(seq 1 20); do
-            status="$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$APP_URL$HEALTH_PATH" || true)"
-            case "$status" in 2?? | 3??)
-              echo "::notice title=MagOps status::state=running url=$APP_URL"
-              echo "::notice title=MagOps result::portfolio is live at $APP_URL"
-              echo "**portfolio** is live at $APP_URL" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-              ;;
-            esac
+          answers() {
+            case "$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$1$HEALTH_PATH" || true)" in 2?? | 3??) ;; *) return 1 ;; esac
+          }
+          live() {
+            echo "live=$1" >> "$GITHUB_OUTPUT"
+            echo "::notice title=MagOps status::state=running url=$1"
+            echo "::notice title=MagOps result::portfolio is live at $1$2"
+            echo "**portfolio** is live at $1$2" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+          for try in $(seq 1 20); do
+            if answers "$APP_URL"; then live "$APP_URL"; fi
+            # A new domain does not point to the server yet, or its HTTPS certificate is still on the way.
+            if [ "$try" -ge 5 ] && [ "$SERVER_URL" != "$APP_URL" ] && answers "$SERVER_URL"; then
+              live "$SERVER_URL" ". One step left for $APP_URL: where you bought the domain, add an A record for ${APP_URL#https://} with the value ${SERVER_URL#http://}. Then run Actions → Manage portfolio → restart to get HTTPS right away."
+            fi
             sleep 6
           done
-          echo "::error title=MagOps::The app runs on the server, but $APP_URL$HEALTH_PATH does not answer from outside. If you just set a domain, check that it points to the server's address."
+          echo "::error title=MagOps::The app runs on the server, but $APP_URL$HEALTH_PATH does not answer from outside. Look at the messages of the app: Actions → Manage portfolio → logs."
           exit 1
+
+      - name: Tell the team in Microsoft Teams
+        if: "!cancelled() && !steps.removed.outputs.stop"
+        env:
+          # The address of the channel. It works like a password, so it is a repository secret.
+          WEBHOOK: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+          RESULT: ${{ job.status }}
+          APP_URL: ${{ steps.outside.outputs.live }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::warning title=MagOps::No message was sent to Microsoft Teams: save the address of your channel as the repository secret DEPLOY_WEBHOOK_URL (see DEPLOY.md)."
+            exit 0
+          fi
+          text="❌ portfolio: the deploy failed"
+          if [ "$RESULT" = success ]; then text="✅ portfolio: the new version is live"; fi
+          change="$(git log -1 --format='%s (%an)' 2>/dev/null || true)"
+          # A message that does not arrive never fails the deploy.
+          status="$(jq -n --arg text "$text" --arg change "$change" --arg app "$APP_URL" --arg run "$RUN_URL" '
+            {type: "message", attachments: [{contentType: "application/vnd.microsoft.card.adaptive", content: {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", type: "AdaptiveCard", version: "1.4", body: [
+                {type: "TextBlock", text: $text, weight: "Bolder", wrap: true},
+                {type: "TextBlock", text: $change[0:300], wrap: true},
+                {type: "TextBlock", text: ((if $app != "" then "[Open the app](\($app)) · " else "" end) + "[See the deploy](\($run))"), wrap: true}
+              ]}}]}
+          ' | curl -s -o /dev/null -w '%{http_code}' -m 20 -H 'Content-Type: application/json' --data-binary @- "$WEBHOOK" || true)"
+          case "$status" in
+            2??) echo "Message sent." ;;
+            *) echo "::warning title=MagOps::Microsoft Teams did not accept the message (answer $status). Check the repository secret DEPLOY_WEBHOOK_URL." ;;
+          esac

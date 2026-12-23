@@ -1,4 +1,4 @@
-# portfolio: Node.js app running with Docker on one Hetzner Cloud server.
+# portfolio: I already have a Dockerfile app running with Docker on one Hetzner Cloud server.
 locals {
   database_env = {}
 }

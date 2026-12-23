@@ -42,7 +42,8 @@ server 'cloud-init status --wait >/dev/null 2>&1; docker compose version >/dev/n
   fail "Docker could not be installed on the server. Run the workflow Remove portfolio, then this one again."
 
 bold "Building your app image"
-IMAGE="portfolio:$(date +%Y%m%d%H%M%S)"
+# Named after its time and its commit, so you can go back to it later.
+IMAGE="portfolio:$(date +%Y%m%d%H%M%S)-$(git rev-parse --short=7 HEAD 2>/dev/null || echo local)"
 docker build --platform linux/amd64 -f 'Dockerfile' -t "$IMAGE" '.'
 
 bold "Sending your app and its settings to the server"
@@ -56,5 +57,7 @@ server 'cat > /opt/app/release.sh' < deploy/release.sh
 
 bold "Starting the new version"
 server "bash /opt/app/release.sh '$IMAGE'" || fail "The new version did not start. Its last messages are above."
+server 'rm -f /etc/cron.d/app-tasks'
 
 echo "url=$APP_URL" >> "$GITHUB_OUTPUT"
+echo "server_url=http://$SERVER_IP" >> "$GITHUB_OUTPUT"

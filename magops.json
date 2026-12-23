@@ -3,17 +3,18 @@
   "about": "Created by MagOps. Your answers without secret values, so MagOps and AI agents can update or manage this deployment.",
   "app": {
     "name": "portfolio",
-    "runtime": "node",
-    "runtime_version": "24",
+    "runtime": "docker",
+    "runtime_version": "",
     "port": 3000,
     "health_check_path": "/",
-    "build_command": "npm run build",
-    "start_command": "npm start",
+    "build_command": "",
+    "start_command": "",
     "source_dir": ".",
     "output_dir": "dist"
   },
   "provider": "hetzner",
   "region": "nbg1",
+  "domain": null,
   "gcp_project_id": null,
   "target": "vm",
   "service": "Hetzner Cloud server",
@@ -28,12 +29,21 @@
     "name": "appdb"
   },
   "settings": [],
+  "tasks": [],
   "github": {
     "repo": "shahryaraab/portfolio",
     "branch": "main",
     "auto_deploys": true,
+    "deploy_messages": "teams",
+    "previews": false,
     "deploy_workflow": ".github/workflows/deploy.yml",
     "manage_workflow": ".github/workflows/manage.yml",
+    "manage_actions": [
+      "status",
+      "logs",
+      "restart",
+      "rollback"
+    ],
     "keyless": false,
     "first_deploy": "github"
   },

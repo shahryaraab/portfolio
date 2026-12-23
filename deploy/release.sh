@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs on the server. Starts a new version of "portfolio". If it does not answer, the previous version comes back.
+# Runs on the server. Starts a new or an earlier version of "portfolio". If it does not answer, the previous version comes back.
 # Usage: release.sh <image>
 set -euo pipefail
 cd /opt/app
@@ -21,14 +21,16 @@ works() {
     case "$status" in 2?? | 3??) return 0 ;; esac
     sleep 4
   done
-  echo "The new version did not answer on / within 2 minutes (last answer: ${status:-none})."
+  echo "This version did not answer on / within 2 minutes (last answer: ${status:-none})."
   return 1
 }
 
 start "$new"
 if works; then
-  # Frees disk space: removes images that are no longer used, except recent ones.
-  docker image prune -af --filter until=72h >/dev/null
+  # Frees disk space, but keeps the last 5 versions to go back to. Docker never removes the one in use.
+  docker image ls --format '{{.Repository}}:{{.Tag}}' portfolio | sort -r | tail -n +6 |
+    xargs -r docker image rm >/dev/null 2>&1 || true
+  docker image prune -f >/dev/null
   echo "$new is live."
   exit 0
 fi

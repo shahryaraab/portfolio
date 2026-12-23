@@ -1,4 +1,4 @@
-# Your domain, or :80 when you have not set one (see domain in infra/terraform.tfvars).
+# Your domain and the server's address, or :80 when you have not set a domain (see domain in infra/terraform.tfvars).
 {$SITE_ADDRESS} {
 	encode zstd gzip
 	reverse_proxy app:3000 {
