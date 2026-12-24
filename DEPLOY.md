@@ -15,7 +15,7 @@ start, the previous one comes back by itself.
 
 ### 1. Create a Hetzner token
 
-In the Hetzner console create a project and open it. Under Security → API tokens, generate a token with Read & Write access and copy it. Hetzner shows it only once.
+In the Hetzner console create a new project called portfolio and open it. Under Security → API tokens, generate a token with Read & Write access and copy it. Hetzner shows it only once.
 
 [Open the Hetzner console](https://console.hetzner.com/)
 
@@ -35,13 +35,7 @@ In GitHub open Actions → Deploy portfolio. The first run takes about 5 minutes
 
 [Follow the deploy](https://github.com/shahryaraab/portfolio/actions/workflows/deploy.yml)
 
-### 5. Get a message in Microsoft Teams after every deploy
-
-In Teams open the menu of the channel, choose Workflows and add the one that sends webhook alerts to a channel. Copy the address you get and save it in GitHub as the repository secret DEPLOY_WEBHOOK_URL (Settings → Secrets and variables → Actions). Without it, deploys work the same but send no message.
-
-[How to do it in Microsoft Teams](https://learn.microsoft.com/microsoftteams/platform/webhooks-and-connectors/how-to/connectors-using)
-
-### 6. Update or remove it later
+### 5. Update or remove it later
 
 Every push to 'main' updates your app. To delete everything and stop all costs, run Actions → Remove portfolio.
 
@@ -82,6 +76,15 @@ worked, save the new one as `HCLOUD_TOKEN` too, delete `HCLOUD_TOKEN_NEW`, and d
 If somebody else may have the old token, also move to a new server (**Remove portfolio**, then **Deploy portfolio**):
 with that token they could have read the key to this one.
 
+## Private files in git
+
+What Terraform saves about your server must never be in git: everybody who can see the repository could read your
+passwords and keys there. If it got in by accident, the deploy stops and names the file. Then:
+
+1. Take it out of git, but keep it on your computer: `git rm --cached infra/terraform.tfstate`. Commit and push that.
+2. Replace every password and key in it with a new one, at the service it belongs to. Git keeps the old version of the
+   file, so the old values are not safe any more.
+
 ## Working with an AI coding agent
 
 Building with Claude Code, Cursor, Copilot or another agent? Point it at this section:
@@ -104,6 +107,8 @@ Building with Claude Code, Cursor, Copilot or another agent? Point it at this se
 - **The deploy failed**: open the failed run in the Actions tab. The message in red says what to do.
 - **The server type is sold out or not available**: change `server_type` in `infra/app.auto.tfvars` (for example to
   `cpx22`) and push that. Check its price first.
+- **The project already has a server**: the token belongs to the project of another app. Create a new Hetzner project called
+  `portfolio`, make a token there and save it as `HCLOUD_TOKEN`.
 - **A name is already taken**: your Hetzner project already has something called `portfolio`. Use an empty project, or
   change `app_name` in `infra/app.auto.tfvars`.
 - **The app does not start**: check that it listens on port `3000` and that `/` answers. Its last
