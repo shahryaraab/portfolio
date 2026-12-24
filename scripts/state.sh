@@ -53,9 +53,10 @@ case "${1:-}" in
     export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
     blob="$(tar -c "${files[@]}" | crypt "$HCLOUD_TOKEN" --symmetric --cipher-algo AES256 | git hash-object -w --stdin)"
     tree="$(printf '100644 blob %s\tstate.gpg\n' "$blob" | git mktree)"
-    commit="$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Save the server details (encrypted)" -m "$sum")"
+    # Without the earlier versions, so an old token opens nothing here after you change it.
+    commit="$(git commit-tree "$tree" -m "Save the server details (encrypted)" -m "$sum")"
     for wait in 2 5 10 0; do
-      if git push --quiet origin "$commit:$REF"; then
+      if git push --quiet --force-with-lease="$REF:$parent" origin "$commit:$REF"; then
         git update-ref "$REF" "$commit"
         echo "Saved the server details."
         exit 0

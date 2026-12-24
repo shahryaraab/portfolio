@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
 # Runs on the server. Starts a new or an earlier version of "portfolio". If it does not answer, the previous version comes back.
 # Usage: release.sh <image>
+# With MESSAGES=hide, what the app wrote stays on this server. Everybody can read the workflow runs of a public
+# repository, and an app's messages can hold private data.
 set -euo pipefail
 cd /opt/app
 
 new="$1"
 old="$(sed -n 's/^IMAGE=//p' .env 2>/dev/null || true)"
+
+last_messages() { # service, number of lines
+  if [ "${MESSAGES:-show}" = hide ]; then
+    echo "Not shown: this repository is public, so everybody could read them. Make it private and run this again to see them."
+  else
+    docker compose logs --no-log-prefix --tail "$2" "$1" || true
+  fi
+}
 
 start() {
   echo "IMAGE=$1" > .env
@@ -36,7 +46,7 @@ if works; then
 fi
 
 echo "Last messages from your app:"
-docker compose logs --no-log-prefix --tail 40 app || true
+last_messages app 40
 if [ -n "$old" ] && [ "$old" != "$new" ]; then
   start "$old"
   echo "Went back to the previous version ($old)."

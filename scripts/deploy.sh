@@ -9,9 +9,23 @@ fail() { echo "::error title=MagOps::$*"; exit 1; }
 tf() { terraform -chdir=infra "$@"; }
 
 [ -n "${GITHUB_ACTIONS:-}" ] || fail "GitHub deploys this app: open Actions → Deploy portfolio → Run workflow."
+# These files hold your passwords and keys. Everybody who can see the repository could read them there.
+tracked="$(git ls-files -- infra/terraform.tfvars infra/terraform.tfstate infra/terraform.tfstate.backup \
+  infra/secrets.auto.tfvars.json infra/deploy_key 2>/dev/null | paste -sd ' ' - || true)"
+[ -z "$tracked" ] || fail "Nothing was deployed, because private files are in git: $tracked. See 'Private files in git' in DEPLOY.md."
 
 bold "Preparing Terraform"
 tf init -input=false
+
+# Your app gets a Hetzner project of its own, called "portfolio": its costs and its token stay apart from other apps.
+# Hetzner only makes projects in its console, so this checks that the token does not belong to another app's project.
+if [ -z "$(tf state list 2>/dev/null | sed -n '/^hcloud_server\./p')" ]; then
+  servers="$(printf 'Authorization: Bearer %s' "$HCLOUD_TOKEN" |
+    curl -fsS -m 20 -H @- 'https://api.hetzner.cloud/v1/servers?per_page=1' 2>/dev/null |
+    tr -d ' \n' | grep -o '"total_entries":[0-9]*' | cut -d : -f 2 || true)"
+  # Without an answer Terraform says what is wrong with the token.
+  [ "${servers:-0}" = 0 ] || fail "Nothing was created: the Hetzner project of this token already has a server, so it belongs to something else. In the Hetzner console create a new project called portfolio and make a token there, save it as the repository secret HCLOUD_TOKEN and run this again. To share one project on purpose, switch off 'Its own project' in MagOps and update the files."
+fi
 
 bold "Creating or updating your server"
 tf plan -input=false -out=deploy.tfplan
@@ -19,6 +33,12 @@ tf plan -input=false -out=deploy.tfplan
 replaced="$(tf show -json deploy.tfplan |
   jq '[.resource_changes[]? | select(.type == "hcloud_server" and (.change.actions | index("delete")))] | length')"
 [ "$replaced" = 0 ] || fail "Nothing was changed: this would replace your server. Undo the change in infra/. If you do want a new, empty server, run the workflow Remove portfolio first."
+# Somebody deleted the server at Hetzner. A push must not bring it, and its costs, back without anybody asking.
+if [ "${GITHUB_EVENT_NAME:-}" = push ] && [ -n "$(tf state list | sed -n '/^hcloud_server\./p')" ]; then
+  missing="$(tf show -json deploy.tfplan |
+    jq '[.resource_changes[]? | select(.type == "hcloud_server" and .change.actions == ["create"])] | length')"
+  [ "$missing" = 0 ] || fail "Nothing was deployed: the server of portfolio was deleted at Hetzner. To make a new one, open Actions → Deploy portfolio → Run workflow. To stop for good, delete the app in MagOps → My apps."
+fi
 tf apply -input=false deploy.tfplan
 
 SERVER_IP="$(tf output -raw server_ip)"
@@ -56,7 +76,8 @@ server 'cat > /opt/app/compose.yaml' < deploy/compose.yaml
 server 'cat > /opt/app/release.sh' < deploy/release.sh
 
 bold "Starting the new version"
-server "bash /opt/app/release.sh '$IMAGE'" || fail "The new version did not start. Its last messages are above."
+MESSAGES="$([ "${PRIVATE:-}" = true ] && echo show || echo hide)"
+server "MESSAGES=$MESSAGES bash /opt/app/release.sh '$IMAGE'" || fail "The new version did not start. The lines above say more."
 server 'rm -f /etc/cron.d/app-tasks'
 
 echo "url=$APP_URL" >> "$GITHUB_OUTPUT"

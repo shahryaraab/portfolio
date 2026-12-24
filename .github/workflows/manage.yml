@@ -134,7 +134,7 @@ jobs:
             rollback)
               # The server keeps the images of the last 5 versions. Each is named after its time and its commit.
               IMAGE=$(ssh server "docker image ls --format '{{.Repository}}:{{.Tag}}' portfolio" | grep -- "-$VERSION\$" | sort | tail -n 1) || unknown
-              ssh server "bash /opt/app/release.sh '$IMAGE'" || {
+              ssh server "MESSAGES=$([ "${PRIVATE:-}" = true ] && echo show || echo hide) bash /opt/app/release.sh '$IMAGE'" || {
                 echo "::error title=MagOps::Version $VERSION did not start, so portfolio went back to the version it had. Its last messages are in the log."
                 exit 1
               }
