@@ -1,0 +1,14 @@
+#cloud-config
+# Runs once, when the server starts for the first time: installs Docker.
+ssh_pwauth: false
+
+write_files:
+  # Keeps container logs from filling the disk.
+  - path: /etc/docker/daemon.json
+    content: |
+      {"log-driver": "json-file", "log-opts": {"max-size": "10m", "max-file": "5"}}
+
+runcmd:
+  - mkdir -p /opt/app
+  - curl -fsSL --retry 5 --retry-delay 5 https://get.docker.com -o /root/install-docker.sh
+  - sh /root/install-docker.sh
